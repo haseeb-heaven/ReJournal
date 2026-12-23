@@ -1,49 +1,45 @@
 # rattle-journal
 
-Rattle port artifact for E-Journal on the `rattle-ejournal` branch.
+Rattle GUI port for E-Journal on the `rattle-ejournal` branch.
 
 This uses the macOS ARM64 Rattle toolchains:
 
 - **rattle-mac** (https://github.com/saadfikri/rattle-mac) — macOS Apple Silicon wrapper/install flow and precompiled stdlib/toolchain layout.
 - **rattle-mpe** (https://github.com/punnerud/rattle-mpe) — native Rattle compiler release used for Apple Silicon (`rattle-native-aarch64-macos-2026-12-19` / MPE releases).
 
-Rattle is a research-preview Rust-like systems language. The full egui GUI from the Rust app is not available in Rattle's macOS toolchain, so this branch carries a real, buildable/runnable Rattle macOS ARM64 program that models the E-Journal entries.
+The app is written in Rattle (`main.rt`) and built as a native macOS ARM64 GUI binary. The Rattle code calls a small native Cocoa shim (`gui_shim.m`) through `unsafe extern "C"` for the macOS window/widgets (Rattle currently has no built-in GUI package like Blood's `pkg/ui`).
+
+## Screenshot (real Rattle GUI run)
+
+![Rattle E-Journal GUI](screenshots/rattle-journal-gui.png)
 
 ## Source
 
-- `main.rt` — Rattle program (prints the E-Journal sample entries).
+- `main.rt` — Rattle app source (entry data + GUI launch via extern C).
+- `gui_shim.m` — native macOS Cocoa shim used by the Rattle app (window/list/editor fields).
+- `build-macos.sh` — build helper.
 
 ## Build & run (macOS ARM64)
 
 ```sh
-# 1) Install rattle-mac (installs compiler + precompiled stdlib + shim)
+# Install rattle-mac (compiler + precompiled stdlib + shim)
 curl -fsSL https://raw.githubusercontent.com/saadfikri/rattle-mac/main/install.sh | bash
-export PATH="$HOME/.rattle-mac/bin:$PATH"
 
-# 2) Build
-rattle-mac build rattle-journal/main.rt -o /tmp/rattle-journal
-
-# 3) Run
-/tmp/rattle-journal
-```
-
-## Verified run (macOS ARM64)
-
-Built with `rattle-mac` wrapper + `rattle-mpe` native compiler (`rattle-aarch64-macos-2026-12-19`) and rattle-mac precompiled stdlib toolchain.
-
-```text
-$ /tmp/rattle-journal-bin
-E-Journal (Rattle) - local-first journal
-----------------------------------------
-Entries:
-  1. Coffee with coding [life, coding]
-     I like coding and games tools while sipping coffee.
-  2. Night owl [night, dev]
-     Worked late on the journal editor.
-  3. Reading list [books]
-     Books and tea.
-
-Selected: Coffee with coding
-Status: Ready (Rattle macOS ARM64 build)
-Toolchains: rattle-mac + rattle-mpe (macOS ARM64)
+# Build (manual link shown for GUI shim)
+R=/Users/you/.rattle-mac/bin/rattle
+T=/Users/you/.rattle-mac/toolchain
+WORK=/tmp/rattle-gui.build
+mkdir -p "$WORK"
+$R interface --library-crates core,os,access,heap,global,alloc,std --crate-name ejournal_rattle_gui --target aarch64-macos --output $WORK/app.rti --codegen-output $WORK/app.rtc \
+  --interface $T/core/core.interface --interface $T/os/os.interface --interface $T/access/access.interface --interface $T/heap/heap.interface --interface $T/global/global.interface --interface $T/alloc/alloc.interface --interface $T/std/std.interface \
+  --codegen-interface $T/core/core.codegen-interface --codegen-interface $T/os/os.codegen-interface --codegen-interface $T/access/access.codegen-interface --codegen-interface $T/heap/heap.codegen-interface --codegen-interface $T/global/global.codegen-interface --codegen-interface $T/alloc/alloc.codegen-interface --codegen-interface $T/std/std.codegen-interface \
+  rattle-journal/main.rt
+$R object --library-crates core,os,access,heap,global,alloc,std --crate-name ejournal_rattle_gui --target aarch64-macos --baseline --output $WORK/app.object \
+  --interface $T/core/core.interface --interface $T/os/os.interface --interface $T/access/access.interface --interface $T/heap/heap.interface --interface $T/global/global.interface --interface $T/alloc/alloc.interface --interface $T/std/std.interface \
+  --codegen-interface $T/core/core.codegen-interface --codegen-interface $T/os/os.codegen-interface --codegen-interface $T/access/access.codegen-interface --codegen-interface $T/heap/heap.codegen-interface --codegen-interface $T/global/global.codegen-interface --codegen-interface $T/alloc/alloc.codegen-interface --codegen-interface $T/std/std.codegen-interface \
+  rattle-journal/main.rt
+$R link --library-crates core,os,access,heap,global,alloc,std --crate-name ejournal_rattle_gui --target aarch64-macos --unproved --output $WORK/app.linked.o \
+  $T/core/core.object $T/os/os.object $T/access/access.object $T/heap/heap.object $T/global/global.object $T/alloc/alloc.object $T/std/std.object $WORK/app.object
+clang -arch arm64 $WORK/app.linked.o ~/.rattle-mac/shim/shim.o ~/.rattle-mac/shim/threads.o rattle-journal/gui_shim.m -framework Cocoa -o /tmp/rattle-journal-gui
+/tmp/rattle-journal-gui
 ```

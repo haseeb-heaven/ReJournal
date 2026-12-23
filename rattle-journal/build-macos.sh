@@ -1,15 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Builds the Rattle E-Journal port on macOS Apple Silicon using rattle-mac.
-# Requires: https://github.com/saadfikri/rattle-mac installed (provides ~/.rattle-mac toolchain)
-# Compiler: https://github.com/punnerud/rattle-mpe (native aarch64-macos release)
+# Builds the Rattle E-Journal GUI on macOS Apple Silicon using rattle-mac + rattle-mpe.
+# Requires: rattle-mac installed (~/.rattle-mac) and Xcode Command Line Tools.
 
 RATTLE_MAC_HOME="${RATTLE_MAC_HOME:-$HOME/.rattle-mac}"
-if [ ! -x "$RATTLE_MAC_HOME/bin/rattle-mac" ]; then
-  echo "rattle-mac not found. Install: curl -fsSL https://raw.githubusercontent.com/saadfikri/rattle-mac/main/install.sh | bash" >&2
-  exit 1
-fi
+RATTLE_BIN="${RATTLE_BIN:-$RATTLE_MAC_HOME/bin/rattle}"
+TOOLCHAIN="${RATTLE_MAC_HOME}/toolchain"
+SHIM_DIR="${RATTLE_MAC_HOME}/shim"
+OUT="${1:-/tmp/rattle-journal-gui}"
+WORK="${OUT}.build"
+SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
+NAME="ejournal_rattle_gui"
 
-"$RATTLE_MAC_HOME/bin/rattle-mac" build "$(dirname "$0")/main.rt" -o "${1:-/tmp/rattle-journal}"
-echo "Built ${1:-/tmp/rattle-journal}"
+mkdir -p "$WORK"
+"$RATTLE_BIN" interface --library-crates core,os,access,heap,global,alloc,std --crate-name "$NAME" --target aarch64-macos \
+  --output "$WORK/$NAME.rti" --codegen-output "$WORK/$NAME.rtc" \
+  --interface "$TOOLCHAIN/core/core.interface" --interface "$TOOLCHAIN/os/os.interface" --interface "$TOOLCHAIN/access/access.interface" --interface "$TOOLCHAIN/heap/heap.interface" --interface "$TOOLCHAIN/global/global.interface" --interface "$TOOLCHAIN/alloc/alloc.interface" --interface "$TOOLCHAIN/std/std.interface" \
+  --codegen-interface "$TOOLCHAIN/core/core.codegen-interface" --codegen-interface "$TOOLCHAIN/os/os.codegen-interface" --codegen-interface "$TOOLCHAIN/access/access.codegen-interface" --codegen-interface "$TOOLCHAIN/heap/heap.codegen-interface" --codegen-interface "$TOOLCHAIN/global/global.codegen-interface" --codegen-interface "$TOOLCHAIN/alloc/alloc.codegen-interface" --codegen-interface "$TOOLCHAIN/std/std.codegen-interface" \
+  "$SRC_DIR/main.rt"
+"$RATTLE_BIN" object --library-crates core,os,access,heap,global,alloc,std --crate-name "$NAME" --target aarch64-macos --baseline \
+  --output "$WORK/$NAME.object" \
+  --interface "$TOOLCHAIN/core/core.interface" --interface "$TOOLCHAIN/os/os.interface" --interface "$TOOLCHAIN/access/access.interface" --interface "$TOOLCHAIN/heap/heap.interface" --interface "$TOOLCHAIN/global/global.interface" --interface "$TOOLCHAIN/alloc/alloc.interface" --interface "$TOOLCHAIN/std/std.interface" \
+  --codegen-interface "$TOOLCHAIN/core/core.codegen-interface" --codegen-interface "$TOOLCHAIN/os/os.codegen-interface" --codegen-interface "$TOOLCHAIN/access/access.codegen-interface" --codegen-interface "$TOOLCHAIN/heap/heap.codegen-interface" --codegen-interface "$TOOLCHAIN/global/global.codegen-interface" --codegen-interface "$TOOLCHAIN/alloc/alloc.codegen-interface" --codegen-interface "$TOOLCHAIN/std/std.codegen-interface" \
+  "$SRC_DIR/main.rt"
+"$RATTLE_BIN" link --library-crates core,os,access,heap,global,alloc,std --crate-name "$NAME" --target aarch64-macos --unproved \
+  --output "$WORK/$NAME.linked.o" \
+  "$TOOLCHAIN/core/core.object" "$TOOLCHAIN/os/os.object" "$TOOLCHAIN/access/access.object" "$TOOLCHAIN/heap/heap.object" "$TOOLCHAIN/global/global.object" "$TOOLCHAIN/alloc/alloc.object" "$TOOLCHAIN/std/std.object" "$WORK/$NAME.object"
+xcrun cc -arch arm64 "$WORK/$NAME.linked.o" "$SHIM_DIR/shim.o" "$SHIM_DIR/threads.o" "$SRC_DIR/gui_shim.m" -fobjc-arc -framework Cocoa -o "$OUT"
+echo "Built $OUT"
