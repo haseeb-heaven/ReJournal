@@ -1,40 +1,288 @@
+/// Full E-Journal editor port in Blood (pkg/ui GUI).
 namespace bj
 
-@derive(Copy, Eq) pub enum Msg { Select(u64), Quit }
+pub enum Msg {
+    Select(u64)
+    NewEntry
+    Save
+    SaveAsNew
+    Delete
+    ConfirmDelete
+    CancelDelete
+    Revert
+    Duplicate
+    SetTitle(str)
+    SetBody(str)
+    SetTags(str)
+    SetSearch(str)
+    SetTagFilter(str)
+    ClearFilters
+    ToggleSettings
+}
+
 pub struct Entry {
-    id: u64,
-    title: str,
-    body: str,
+    id: u64
+    title: str
+    body: str
+    tags: str
+    created: str
+    updated: str
+    saved_title: str
+    saved_body: str
+    saved_tags: str
 }
-@derive(Copy) pub struct State {
-    selected: u64 = 0u64
+
+pub struct State {
+    entries: Vec<Entry>
+    selected: u64
+    next_id: u64
+    title: str
+    body: str
+    tags: str
+    search: str
+    tag_filter: str
+    status: str
+    dirty: bool
+    show_settings: bool
+    confirm_delete: bool
 }
-const ENTRIES: [Entry; 3] = [
-    Entry { id: 1u64, title: "Coffee with coding", body: "I like coding and games tools while sipping coffee." },
-    Entry { id: 2u64, title: "Night owl", body: "Working late on the journal." },
-    Entry { id: 3u64, title: "Reading", body: "Books and tea." },
-]
+
+pub fn State.new() -> State {
+    let entries: Vec<Entry> = Vec.new()
+    entries.push(make_entry(1u64, "Coffee with coding", "I like coding and games tools while sipping coffee. This morning I sketched the next feature for E-Journal and fixed a small bug in the search flow.", "life, coding", "2026-12-23 09:14", "2026-12-23 09:14"))
+    entries.push(make_entry(2u64, "Night owl", "Worked late on the journal editor. The sidebar feels calmer now and the save flow is clearer.", "night, dev", "2026-12-23 01:02", "2026-12-23 01:02"))
+    entries.push(make_entry(3u64, "Reading list", "Books and tea. The Mythical Man-Month. Designing Data-Intensive Applications. A Philosophy of Software Design.", "books", "2026-12-22 18:40", "2026-12-22 18:40"))
+    let title = entries[0].title.clone()
+    let body = entries[0].body.clone()
+    let tags = entries[0].tags.clone()
+    State {
+        entries: move entries
+        selected: 1u64
+        next_id: 4u64
+        title: title
+        body: body
+        tags: tags
+        search: ""
+        tag_filter: ""
+        status: "Ready"
+        dirty: false
+        show_settings: false
+        confirm_delete: false
+    }
+}
+
+fn make_entry(id: u64, move title: str, move body: str, move tags: str, move created: str, move updated: str) -> Entry {
+    let saved_title = title.clone()
+    let saved_body = body.clone()
+    let saved_tags = tags.clone()
+    Entry {
+        id: id
+        title: move title
+        body: move body
+        tags: move tags
+        created: move created
+        updated: move updated
+        saved_title: move saved_title
+        saved_body: move saved_body
+        saved_tags: move saved_tags
+    }
+}
+
+fn selected_index(s: State) -> i64 {
+    let i: u64 = 0
+    while i < s.entries.len() {
+        if s.entries[i].id == s.selected { return i.to_i64() }
+        i += 1
+    }
+    -1
+}
+
+fn ascii_lower(b: u8) -> u8 {
+    if b >= 65u8 && b <= 90u8 { b + 32u8 } else { b }
+}
+
+fn contains_ci(hay: str, needle: str) -> bool {
+    if needle.len == 0 { return true }
+    let hlen = hay.len
+    let nlen = needle.len
+    if nlen > hlen { return false }
+    let i: u64 = 0
+    while i + nlen <= hlen {
+        let ok = true
+        let j: u64 = 0
+        while j < nlen {
+            let hb = ascii_lower(std.text.byte(hay, i + j))
+            let nb = ascii_lower(std.text.byte(needle, j))
+            if hb != nb { ok = false; break }
+            j += 1
+        }
+        if ok { return true }
+        i += 1
+    }
+    false
+}
+
+fn matches_search(e: Entry, q: str, tag_filter: str) -> bool {
+    let qok = if q.len == 0 { true } else { contains_ci(e.title, q) || contains_ci(e.body, q) || contains_ci(e.tags, q) }
+    let tok = if tag_filter.len == 0 { true } else { contains_ci(e.tags, tag_filter) }
+    qok && tok
+}
+
+fn word_count(s: str) -> u64 {
+    let n: u64 = 0
+    let in_word = false
+    let i: u64 = 0
+    while i < s.len {
+        let b = std.text.byte(s, i)
+        let ws = b == 32u8 || b == 10u8 || b == 9u8 || b == 13u8
+        if ws {
+            in_word = false
+        } else {
+            if !in_word {
+                n += 1
+                in_word = true
+            }
+        }
+        i += 1
+    }
+    n
+}
+
+fn visible_count(s: State) -> u64 {
+    let n: u64 = 0
+    let i: u64 = 0
+    while i < s.entries.len() {
+        if matches_search(s.entries[i], s.search, s.tag_filter) { n += 1 }
+        i += 1
+    }
+    n
+}
+
+fn copy_title(base: str) -> str {
+    let out = ""
+    out.push(base)
+    out.push(" copy")
+    out
+}
+
+fn is_dirty_now(s: State) -> bool {
+    let ix = selected_index(s)
+    if ix < 0 { return false }
+    let e = s.entries[ix.to_u64()]
+    !(s.title == e.saved_title && s.body == e.saved_body && s.tags == e.saved_tags)
+}
 
 fn draw(s: State, mut v: ui.View<Msg>) {
     let t = ui.Theme.dark()
-    let root = v.style(ui.Style { bg: .Some(t.bg), pad: ui.Insets.all(28.0) })
-    let title = v.style(ui.Style { font: ui.Font.sized(20.0, ui.FACE_SEMIBOLD) })
-    let muted = v.style(ui.Style { color: .Some(t.muted) })
-    v.col("root", ui.Box { h: .Fill, gap: 20.0, style: root }) { mut v =>
-        v.row("head", ui.Box { align: .Center }) { mut v =>
-            v.text("title", "E-Journal", title)
+    let root = v.style(ui.Style { bg: .Some(t.bg), pad: ui.Insets.all(18.0) })
+    let title_st = v.style(ui.Style { font: ui.Font.sized(24.0, ui.FACE_SEMIBOLD), color: .Some(t.text) })
+    let section_st = v.style(ui.Style { font: ui.Font.sized(13.0, ui.FACE_SEMIBOLD), color: .Some(t.muted) })
+    let muted = v.style(ui.Style { color: .Some(t.muted), font: ui.Font.sized(12.0, ui.FACE_REGULAR) })
+    let body_hint = v.style(ui.Style { color: .Some(t.muted), font: ui.Font.sized(12.0, ui.FACE_REGULAR) })
+    let card = v.style(ui.Style { bg: .Some(t.surface), border: .Some(t.border), border_w: 1.0, radius: 10.0, pad: ui.Insets.all(12.0) })
+    let editor_card = v.style(ui.Style { bg: .Some(t.surface), border: .Some(t.border), border_w: 1.0, radius: 10.0, pad: ui.Insets.all(16.0) })
+    let danger_card = v.style(ui.Style { bg: .Some(t.surface), border: .Some(t.accent), border_w: 1.0, radius: 10.0, pad: ui.Insets.all(12.0) })
+    let status_color = if s.dirty { t.accent } else { t.muted }
+    let status_st = v.style(ui.Style { color: .Some(status_color), font: ui.Font.sized(12.0, ui.FACE_MEDIUM) })
+    let total = s.entries.len()
+    let shown = visible_count(s)
+    let words = word_count(s.body)
+
+    v.col("root", ui.Box { h: .Fill, gap: 12.0, style: root }) { mut v =>
+        v.row("top", ui.Box { align: .Center, gap: 12.0 }) { mut v =>
+            v.text("app", "E-Journal", title_st)
+            v.text("sub", "local-first journal", muted)
             v.space()
-            v.text("hint", "two-pane journal", muted)
+            ui.kit.button(mut v, "settingsbtn", if s.show_settings { "Editor" } else { "Settings" }, ui.kit.ButtonStyle { kind: .Ghost, size: .Sm }, .Dark, .ToggleSettings)
+            v.text("status", s.status, status_st)
         }
-        v.col("list", ui.Box { h: .Fixed(220.0) }) { mut v =>
-            for i in 0..3u64 {
-                ui.kit.switch(mut v, ENTRIES[i].title, ENTRIES[i].title, i == s.selected, .Select(i), .Dark)
+
+        v.row("main", ui.Box { h: .Fill, gap: 12.0 }) { mut v =>
+            v.col("left", ui.Box { w: .Fixed(320.0), h: .Fill, gap: 10.0, style: card }) { mut v =>
+                v.row("lefthead", ui.Box { align: .Center }) { mut v =>
+                    v.text("entries", "Entries", section_st)
+                    v.space()
+                    v.text("count", "${shown} / ${total}", muted)
+                }
+                v.field("search", "Search title, body, tags...", s.search, ui.FieldSpec { w: .Fill }, |move val| .SetSearch(val))
+                v.row("filters", ui.Box { gap: 6.0, align: .Center }) { mut v =>
+                    v.field("tagfilter", "Tag filter", s.tag_filter, ui.FieldSpec { w: .Fill }, |move val| .SetTagFilter(val))
+                    ui.kit.button(mut v, "clearfilters", "Clear", ui.kit.ButtonStyle { kind: .Ghost, size: .Sm }, .Dark, .ClearFilters)
+                }
+                ui.kit.button(mut v, "new", "New entry", ui.kit.ButtonStyle { kind: .Primary, size: .Sm, fill: true }, .Dark, .NewEntry)
+                v.scroll("list", ui.Box { h: .Fill, gap: 4.0 }) { mut v =>
+                    let i: u64 = 0
+                    while i < s.entries.len() {
+                        let e = s.entries[i]
+                        if matches_search(e, s.search, s.tag_filter) {
+                            let on = e.id == s.selected
+                            ui.kit.switch(mut v, "sel${e.id}", e.title, on, .Select(e.id), .Dark)
+                        }
+                        i += 1
+                    }
+                    if shown == 0 {
+                        v.text("empty", "No entries match this search.", muted)
+                    }
+                }
+                v.text("local", "Local only - in-memory session data", muted)
             }
-        }
-        v.col("detail", ui.Box { h: .Fill }) { mut v =>
-            if s.selected < 3u64 {
-                v.text("dt", ENTRIES[s.selected].title, title)
-                v.text("db", ENTRIES[s.selected].body, muted)
+
+            v.col("right", ui.Box { h: .Fill, gap: 10.0, style: editor_card }) { mut v =>
+                if s.show_settings {
+                    v.text("stitle", "Settings", title_st)
+                    v.text("s1", "Theme: Dark (Blood pkg/ui tokens)", muted)
+                    v.text("s2", "Storage: in-memory entries for this GUI port", muted)
+                    v.text("s3", "Editor: title, body, tags, search, tag filter, save/save-as-new/duplicate/revert/delete", muted)
+                    v.text("s4", "Built with Blood pkg/ui native GUI (ui.run + WindowHost)", muted)
+                    v.text("s5", "Source: blood-journal/main.blood", muted)
+                } else {
+                    v.row("meta", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+                        let ix = selected_index(s)
+                        if ix >= 0 {
+                            let e = s.entries[ix.to_u64()]
+                            v.text("created", "Created ${e.created}", muted)
+                            v.text("dot", "·", muted)
+                            v.text("updated", "Updated ${e.updated}", muted)
+                        } else {
+                            v.text("created", "No entry selected", muted)
+                        }
+                        v.space()
+                        if s.dirty {
+                            v.text("dirty", "Unsaved changes", status_st)
+                        }
+                    }
+
+                    v.text("ltitle", "Title", section_st)
+                    v.field("title", "Title", s.title, ui.FieldSpec { w: .Fill }, |move val| .SetTitle(val))
+
+                    v.text("ltags", "Tags (comma separated)", section_st)
+                    v.field("tags", "life, coding", s.tags, ui.FieldSpec { w: .Fill }, |move val| .SetTags(val))
+
+                    v.text("lbody", "Body", section_st)
+                    v.field("body", "Write your journal entry...", s.body, ui.FieldSpec { w: .Fill, h: .Fixed(260.0) }, |move val| .SetBody(val))
+                    v.text("bodyhint", "Edit the full entry body here. Save keeps your changes in this session.", body_hint)
+
+                    if s.confirm_delete {
+                        v.col("confirm", ui.Box { gap: 8.0, style: danger_card }) { mut v =>
+                            v.text("confirmtitle", "Delete this entry?", section_st)
+                            v.text("confirmbody", "This removes the selected entry from the current journal session.", muted)
+                            v.row("confirmactions", ui.Box { gap: 8.0 }) { mut v =>
+                                ui.kit.button(mut v, "confirmdelete", "Delete entry", ui.kit.ButtonStyle { kind: .Danger, size: .Sm }, .Dark, .ConfirmDelete)
+                                ui.kit.button(mut v, "canceldelete", "Cancel", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm }, .Dark, .CancelDelete)
+                            }
+                        }
+                    }
+
+                    v.row("actions", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                        ui.kit.button(mut v, "save", "Save", ui.kit.ButtonStyle { kind: .Primary, size: .Sm }, .Dark, .Save)
+                        ui.kit.button(mut v, "saveasnew", "Save as new", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm }, .Dark, .SaveAsNew)
+                        ui.kit.button(mut v, "duplicate", "Duplicate", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm }, .Dark, .Duplicate)
+                        ui.kit.button(mut v, "revert", "Revert", ui.kit.ButtonStyle { kind: .Ghost, size: .Sm }, .Dark, .Revert)
+                        ui.kit.button(mut v, "delete", "Delete", ui.kit.ButtonStyle { kind: .Danger, size: .Sm }, .Dark, .Delete)
+                        v.space()
+                        v.text("words", "${words} words", muted)
+                    }
+                }
             }
         }
     }
@@ -42,14 +290,237 @@ fn draw(s: State, mut v: ui.View<Msg>) {
 
 fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
     match move msg {
-        .Select(i) => { s.selected = i }
-        .Quit => { }
+        .Select(id) => {
+            let ix = selected_index(s)
+            if ix >= 0 {
+                let cur = s.entries[ix.to_u64()]
+                s.entries[ix.to_u64()] = Entry {
+                    id: cur.id
+                    title: s.title.clone()
+                    body: s.body.clone()
+                    tags: s.tags.clone()
+                    created: cur.created
+                    updated: cur.updated
+                    saved_title: cur.saved_title
+                    saved_body: cur.saved_body
+                    saved_tags: cur.saved_tags
+                }
+            }
+            s.selected = id
+            s.confirm_delete = false
+            let ix2 = selected_index(s)
+            if ix2 >= 0 {
+                let e = s.entries[ix2.to_u64()]
+                s.title = e.title
+                s.body = e.body
+                s.tags = e.tags
+                s.dirty = !(s.title == e.saved_title && s.body == e.saved_body && s.tags == e.saved_tags)
+                s.status = "Opened entry"
+            }
+        }
+        .NewEntry => {
+            let ix = selected_index(s)
+            if ix >= 0 {
+                let cur = s.entries[ix.to_u64()]
+                s.entries[ix.to_u64()] = Entry {
+                    id: cur.id
+                    title: s.title.clone()
+                    body: s.body.clone()
+                    tags: s.tags.clone()
+                    created: cur.created
+                    updated: cur.updated
+                    saved_title: cur.saved_title
+                    saved_body: cur.saved_body
+                    saved_tags: cur.saved_tags
+                }
+            }
+            let id = s.next_id
+            s.next_id = s.next_id + 1
+            let e = make_entry(id, "Untitled", "", "", "2026-12-23", "2026-12-23")
+            s.entries.push(e)
+            s.selected = id
+            s.title = "Untitled"
+            s.body = ""
+            s.tags = ""
+            s.dirty = true
+            s.confirm_delete = false
+            s.status = "New entry"
+        }
+        .SetTitle(v) => {
+            s.title = v
+            s.dirty = is_dirty_now(s)
+            s.status = "Editing"
+        }
+        .SetBody(v) => {
+            s.body = v
+            s.dirty = is_dirty_now(s)
+            s.status = "Editing"
+        }
+        .SetTags(v) => {
+            s.tags = v
+            s.dirty = is_dirty_now(s)
+            s.status = "Editing"
+        }
+        .SetSearch(v) => { s.search = v; s.status = "Search updated" }
+        .SetTagFilter(v) => { s.tag_filter = v; s.status = "Tag filter updated" }
+        .ClearFilters => { s.search = ""; s.tag_filter = ""; s.status = "Filters cleared" }
+        .ToggleSettings => { s.show_settings = !s.show_settings; s.status = if s.show_settings { "Settings" } else { "Editor" } }
+        .Save => {
+            let ix = selected_index(s)
+            if ix >= 0 {
+                let cur = s.entries[ix.to_u64()]
+                let title = s.title.clone()
+                let body = s.body.clone()
+                let tags = s.tags.clone()
+                s.entries[ix.to_u64()] = Entry {
+                    id: cur.id
+                    title: title.clone()
+                    body: body.clone()
+                    tags: tags.clone()
+                    created: cur.created
+                    updated: "2026-12-23 15:00"
+                    saved_title: title
+                    saved_body: body
+                    saved_tags: tags
+                }
+                s.dirty = false
+                s.confirm_delete = false
+                s.status = "Saved"
+            }
+        }
+        .SaveAsNew => {
+            let id = s.next_id
+            s.next_id = s.next_id + 1
+            let title = s.title.clone()
+            let body = s.body.clone()
+            let tags = s.tags.clone()
+            let e = Entry {
+                id: id
+                title: title.clone()
+                body: body.clone()
+                tags: tags.clone()
+                created: "2026-12-23 15:00"
+                updated: "2026-12-23 15:00"
+                saved_title: title
+                saved_body: body
+                saved_tags: tags
+            }
+            s.entries.push(e)
+            s.selected = id
+            s.dirty = false
+            s.confirm_delete = false
+            s.status = "Saved as new entry"
+        }
+        .Duplicate => {
+            let ix = selected_index(s)
+            if ix >= 0 {
+                let src = s.entries[ix.to_u64()]
+                let id = s.next_id
+                s.next_id = s.next_id + 1
+                let new_title = copy_title(src.title)
+                let e = Entry {
+                    id: id
+                    title: new_title.clone()
+                    body: src.body.clone()
+                    tags: src.tags.clone()
+                    created: "2026-12-23 15:00"
+                    updated: "2026-12-23 15:00"
+                    saved_title: new_title
+                    saved_body: src.body
+                    saved_tags: src.tags
+                }
+                s.entries.push(e)
+                s.selected = id
+                let e2 = s.entries[s.entries.len() - 1]
+                s.title = e2.title
+                s.body = e2.body
+                s.tags = e2.tags
+                s.dirty = false
+                s.confirm_delete = false
+                s.status = "Duplicated entry"
+            }
+        }
+        .Revert => {
+            let ix = selected_index(s)
+            if ix >= 0 {
+                let e = s.entries[ix.to_u64()]
+                s.title = e.saved_title.clone()
+                s.body = e.saved_body.clone()
+                s.tags = e.saved_tags.clone()
+                s.entries[ix.to_u64()] = Entry {
+                    id: e.id
+                    title: e.title
+                    body: e.body
+                    tags: e.tags
+                    created: e.created
+                    updated: e.updated
+                    saved_title: e.saved_title
+                    saved_body: e.saved_body
+                    saved_tags: e.saved_tags
+                }
+                s.dirty = false
+                s.confirm_delete = false
+                s.status = "Reverted changes"
+            }
+        }
+        .Delete => {
+            if selected_index(s) >= 0 {
+                s.confirm_delete = true
+                s.status = "Confirm delete"
+            }
+        }
+        .CancelDelete => {
+            s.confirm_delete = false
+            s.status = "Delete cancelled"
+        }
+        .ConfirmDelete => {
+            let ix = selected_index(s)
+            if ix >= 0 {
+                let del = ix.to_u64()
+                let kept: Vec<Entry> = Vec.new()
+                let i: u64 = 0
+                while i < s.entries.len() {
+                    if i != del {
+                        let e = s.entries[i]
+                        kept.push(Entry {
+                            id: e.id
+                            title: e.title
+                            body: e.body
+                            tags: e.tags
+                            created: e.created
+                            updated: e.updated
+                            saved_title: e.saved_title
+                            saved_body: e.saved_body
+                            saved_tags: e.saved_tags
+                        })
+                    }
+                    i += 1
+                }
+                s.entries = move kept
+                s.confirm_delete = false
+                if s.entries.len() > 0 {
+                    let e = s.entries[0]
+                    s.selected = e.id
+                    s.title = e.title
+                    s.body = e.body
+                    s.tags = e.tags
+                    s.dirty = !(s.title == e.saved_title && s.body == e.saved_body && s.tags == e.saved_tags)
+                } else {
+                    s.selected = 0
+                    s.title = ""
+                    s.body = ""
+                    s.tags = ""
+                    s.dirty = false
+                }
+                s.status = "Entry deleted"
+            }
+        }
     }
     move cmds
 }
 
 pub fn main() -> u8 {
     provide { ui.WindowHost } {
-        ui.run("E-Journal", 640.0, 420.0, State {}, draw, on)
+        ui.run("E-Journal (Blood)", 1180.0, 760.0, State.new(), draw, on)
     }
 }
