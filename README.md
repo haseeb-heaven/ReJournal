@@ -2,18 +2,19 @@
 
 **A quiet, local-first journal for the desktop — Blood GUI version.**
 
-[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](https://github.com/haseeb-heaven/e-journal/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Blood](https://img.shields.io/badge/Blood-pkg%2Fui-red)
-![Platform](https://img.shields.io/badge/platform-macOS%20(native%20GUI)-blue)
 
 This branch (`blood-ejournal`) ports the e-journal editor to [Blood](https://github.com/anomalyco/blood) using Blood's first-party native GUI package (`pkg/ui`, `ui.run` + `WindowHost`). The Rust/egui + SQLite reference app remains on the [`develop`](https://github.com/haseeb-heaven/e-journal/tree/develop) branch.
 
-![E-Journal running in Blood](blood-journal/screenshots/blood-journal.png)
+## Screenshots (Blood GUI, real run)
 
-## Screenshot
+| Editor | Settings (theme working) |
+| --- | --- |
+| ![Blood E-Journal editor](blood-journal/screenshots/blood-journal-editor.png) | ![Blood E-Journal settings](blood-journal/screenshots/blood-journal-settings.png) |
 
-Captured from the real Blood GUI app running on macOS (native `pkg/ui` window). This is the Blood build's own screenshot (not a Rust/egui screenshot).
+Captured from the real Blood GUI app running on macOS (native `pkg/ui` window).
 
 ## Ported editor features
 
@@ -31,7 +32,7 @@ Captured from the real Blood GUI app running on macOS (native `pkg/ui` window). 
 - **Delete with confirmation** — explicit confirm/cancel before deleting
 - **Word count** — live word count for the body
 - **Timestamps** — created/updated metadata shown in the editor
-- **Settings view** — in-app settings/info panel
+- **Settings view** — working theme selection (Warm/Dark/Slate/Forest)
 
 ## Storage note
 
@@ -41,16 +42,9 @@ This Blood GUI port keeps entries in memory for the running session (session-loc
 
 - [`blood-journal/main.blood`](blood-journal/main.blood) — Blood GUI app (`namespace bj`, entry `bj.main`)
 - [`blood-journal/package.blood`](blood-journal/package.blood) — Blood package manifest
-- [`blood-journal/screenshots/blood-journal.png`](blood-journal/screenshots/blood-journal.png) — screenshot captured from the running Blood GUI
+- [`blood-journal/screenshots/`](blood-journal/screenshots/) — screenshots captured from the running Blood GUI
 
 ## Build / run (Blood)
-
-### Prerequisites
-
-- [Blood](https://github.com/anomalyco/blood) toolchain (built/verified with Blood 0.0.19)
-- macOS with Xcode Command Line Tools (for native GUI build/link)
-
-This package depends on Blood's `ui` and `ui.tokens`. Check/build it inside a Blood workspace that includes `pkg/ui`.
 
 ```sh
 # from a Blood workspace containing this package
@@ -58,8 +52,6 @@ blood check pkg/bj-gui
 blood build --dev bj.main -o /tmp/blood-ejournal
 /tmp/blood-ejournal
 ```
-
-Adjust the package path/name to where you place this package in your Blood workspace.
 
 ## Rust reference
 

@@ -4,9 +4,13 @@ A full E-Journal editor GUI port in [Blood](https://github.com/anomalyco/blood),
 
 This is the Blood version of the e-journal app on the `blood-ejournal` branch. It is a real native GUI (not a console demo), built and run with the Blood toolchain.
 
-## Screenshot (Blood GUI)
+## Screenshots (Blood GUI, real run)
 
-![E-Journal running in Blood](screenshots/blood-journal.png)
+| Editor | Settings (theme working) |
+| --- | --- |
+| ![Blood E-Journal editor](screenshots/blood-journal-editor.png) | ![Blood E-Journal settings](screenshots/blood-journal-settings.png) |
+
+Captured from the real Blood GUI app running on macOS (native `pkg/ui` window).
 
 ## Ported editor features
 
@@ -25,7 +29,7 @@ This is the Blood version of the e-journal app on the `blood-ejournal` branch. I
 - Delete with confirmation
 - Word count
 - Created/updated timestamps
-- Settings view (theme/storage/editor info)
+- Settings view with working theme selection (Warm/Dark/Slate/Forest)
 
 ## Storage note
 
@@ -38,14 +42,10 @@ This Blood GUI port keeps entries in memory for the running session (session-loc
 
 ## Build / check (Blood workspace)
 
-This package depends on `ui` and `ui.tokens`, so check/build it inside a Blood workspace that includes `pkg/ui` (for example by placing `blood-journal/` as a workspace-member package in a Blood checkout).
-
-From the Blood workspace:
+This package depends on `ui` and `ui.tokens`, so check/build it inside a Blood workspace that includes `pkg/ui`.
 
 ```sh
 blood check pkg/bj-gui
 blood build --dev bj.main -o /tmp/blood-ejournal
 /tmp/blood-ejournal
 ```
-
-(Adjust the package path/name to where you place this package in your Blood workspace.)
