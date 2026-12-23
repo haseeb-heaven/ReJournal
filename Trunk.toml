@@ -1,5 +1,0 @@
-[build]
-target = "index.html"
-dist = "dist"
-no_default_features = true
-cargo_profile = "wasm-release"
