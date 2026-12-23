@@ -1,6 +1,14 @@
-/// `blood-journal`: a console journal in Blood (entries with id, title, body).
+/// `bj-gui`: two-pane journal GUI (Blood version of the e-journal app).
 Package {
-    name: "bloodjournal"
-    src: "."
-    entry: "bloodjournal.main"
+    name: "bj-gui"
+    caps: []
+    test_caps: [.Env, .Stdio]
+    entry: "bj.main"
+    deps: [
+        Dep { name: "ui", allow_ffi: true },
+        Dep { name: "ui.tokens" },
+    ]
+    batches: [
+        Batch { name: "bj-gui", marks: [.Leaf], include: ["blood-journal/*.blood"], exclude: ["blood-journal/*_tests.blood"] },
+    ]
 }
