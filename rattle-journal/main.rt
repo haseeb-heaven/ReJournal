@@ -1,0 +1,16 @@
+fn main() -> u8 {
+    println!("E-Journal (Rattle) - local-first journal");
+    println!("----------------------------------------");
+    println!("Entries:");
+    println!("  1. Coffee with coding [life, coding]");
+    println!("     I like coding and games tools while sipping coffee.");
+    println!("  2. Night owl [night, dev]");
+    println!("     Worked late on the journal editor.");
+    println!("  3. Reading list [books]");
+    println!("     Books and tea.");
+    println!("");
+    println!("Selected: Coffee with coding");
+    println!("Status: Ready (Rattle macOS ARM64 build)");
+    println!("Toolchains: rattle-mac + rattle-mpe (macOS ARM64)");
+    0
+}
