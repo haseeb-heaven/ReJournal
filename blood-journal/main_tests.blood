@@ -1,0 +1,8 @@
+test "entry count is two" {
+    assert bloodjournal.entry_count() == 2
+}
+
+test "entry new" {
+    let e: bloodjournal.Entry = bloodjournal.Entry.new(7u64, "T", "B")
+    assert e.id == 7
+}

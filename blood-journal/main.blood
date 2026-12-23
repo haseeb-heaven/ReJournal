@@ -1,0 +1,32 @@
+/// `bloodjournal`: a console journal. Entries have an id, a title and a body; the sample
+/// set holds two entries and `entry_count()` reports how many there are.
+namespace bloodjournal;
+
+/// One journal entry.
+pub struct Entry {
+    id: u64,
+    title: str,
+    body: str,
+}
+
+/// Creates an entry with the given id, title and body.
+pub fn Entry.new(id: u64, move title: str, move body: str) -> Entry {
+    Entry { id: id, title: title, body: body }
+}
+
+/// The sample entries: two entries.
+pub fn entries() -> Vec<Entry> {
+    let v: Vec<Entry> = Vec.new()
+    v.push(Entry.new(1u64, "First", "Body one"))
+    v.push(Entry.new(2u64, "Second", "Body two"))
+    v
+}
+
+/// How many entries the sample set holds.
+pub fn entry_count() -> u64 {
+    entries().len()
+}
+
+pub fn main() -> u8 {
+    0u8
+}

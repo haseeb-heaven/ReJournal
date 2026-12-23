@@ -1,0 +1,6 @@
+/// `blood-journal`: a console journal in Blood (entries with id, title, body).
+Package {
+    name: "bloodjournal"
+    src: "."
+    entry: "bloodjournal.main"
+}
