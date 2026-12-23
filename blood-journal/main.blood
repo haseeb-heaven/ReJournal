@@ -18,6 +18,7 @@ pub enum Msg {
     SetTagFilter(str)
     ClearFilters
     ToggleSettings
+    SetTheme(ThemeChoice)
 }
 
 pub struct Entry {
@@ -30,6 +31,13 @@ pub struct Entry {
     saved_title: str
     saved_body: str
     saved_tags: str
+}
+
+pub enum ThemeChoice {
+    Warm
+    Dark
+    Slate
+    Forest
 }
 
 pub struct State {
@@ -45,6 +53,7 @@ pub struct State {
     dirty: bool
     show_settings: bool
     confirm_delete: bool
+    theme: ThemeChoice
 }
 
 pub fn State.new() -> State {
@@ -68,6 +77,7 @@ pub fn State.new() -> State {
         dirty: false
         show_settings: false
         confirm_delete: false
+        theme: .Warm
     }
 }
 
@@ -172,8 +182,59 @@ fn is_dirty_now(s: State) -> bool {
     !(s.title == e.saved_title && s.body == e.saved_body && s.tags == e.saved_tags)
 }
 
+fn theme_for(choice: ThemeChoice) -> ui.Theme {
+    match choice {
+        .Warm => ui.Theme {
+            bg: ui.Color.from_rgb(0xf6f1e7u32, 1.0)
+            surface: ui.Color.from_rgb(0xfcf9f3u32, 1.0)
+            border: ui.Color.from_rgb(0xd9cbb6u32, 1.0)
+            text: ui.Color.from_rgb(0x3b3227u32, 1.0)
+            muted: ui.Color.from_rgb(0x7a6b59u32, 1.0)
+            subtle: ui.Color.from_rgb(0xa08b74u32, 1.0)
+            accent: ui.Color.from_rgb(0x964e26u32, 1.0)
+        }
+        .Dark => ui.Theme.dark()
+        .Slate => ui.Theme {
+            bg: ui.Color.from_rgb(0x12161cu32, 1.0)
+            surface: ui.Color.from_rgb(0x202832u32, 1.0)
+            border: ui.Color.from_rgb(0x33404eu32, 1.0)
+            text: ui.Color.from_rgb(0xe3eaf2u32, 1.0)
+            muted: ui.Color.from_rgb(0x93a1b3u32, 1.0)
+            subtle: ui.Color.from_rgb(0x6f7f92u32, 1.0)
+            accent: ui.Color.from_rgb(0x5fa8d3u32, 1.0)
+        }
+        .Forest => ui.Theme {
+            bg: ui.Color.from_rgb(0xf1f4ecu32, 1.0)
+            surface: ui.Color.from_rgb(0xf9fbf5u32, 1.0)
+            border: ui.Color.from_rgb(0xc8d3c0u32, 1.0)
+            text: ui.Color.from_rgb(0x2d3a2eu32, 1.0)
+            muted: ui.Color.from_rgb(0x6d7c6au32, 1.0)
+            subtle: ui.Color.from_rgb(0x8a9a86u32, 1.0)
+            accent: ui.Color.from_rgb(0x3f6b4fu32, 1.0)
+        }
+    }
+}
+
+fn theme_label(choice: ThemeChoice) -> str {
+    match choice {
+        .Warm => "Warm"
+        .Dark => "Dark"
+        .Slate => "Slate"
+        .Forest => "Forest"
+    }
+}
+
+fn kit_theme_for(choice: ThemeChoice) -> ui.tokens.Theme {
+    match choice {
+        .Dark => .Dark
+        .Slate => .Dark
+        _ => .Light
+    }
+}
+
 fn draw(s: State, mut v: ui.View<Msg>) {
-    let t = ui.Theme.dark()
+    let t = theme_for(s.theme)
+    let kt = kit_theme_for(s.theme)
     let root = v.style(ui.Style { bg: .Some(t.bg), pad: ui.Insets.all(18.0) })
     let title_st = v.style(ui.Style { font: ui.Font.sized(24.0, ui.FACE_SEMIBOLD), color: .Some(t.text) })
     let section_st = v.style(ui.Style { font: ui.Font.sized(13.0, ui.FACE_SEMIBOLD), color: .Some(t.muted) })
@@ -193,7 +254,7 @@ fn draw(s: State, mut v: ui.View<Msg>) {
             v.text("app", "E-Journal", title_st)
             v.text("sub", "local-first journal", muted)
             v.space()
-            ui.kit.button(mut v, "settingsbtn", if s.show_settings { "Editor" } else { "Settings" }, ui.kit.ButtonStyle { kind: .Ghost, size: .Sm }, .Dark, .ToggleSettings)
+            ui.kit.button(mut v, "settingsbtn", if s.show_settings { "Editor" } else { "Settings" }, ui.kit.ButtonStyle { kind: .Ghost, size: .Sm }, kt, .ToggleSettings)
             v.text("status", s.status, status_st)
         }
 
@@ -207,16 +268,20 @@ fn draw(s: State, mut v: ui.View<Msg>) {
                 v.field("search", "Search title, body, tags...", s.search, ui.FieldSpec { w: .Fill }, |move val| .SetSearch(val))
                 v.row("filters", ui.Box { gap: 6.0, align: .Center }) { mut v =>
                     v.field("tagfilter", "Tag filter", s.tag_filter, ui.FieldSpec { w: .Fill }, |move val| .SetTagFilter(val))
-                    ui.kit.button(mut v, "clearfilters", "Clear", ui.kit.ButtonStyle { kind: .Ghost, size: .Sm }, .Dark, .ClearFilters)
+                    ui.kit.button(mut v, "clearfilters", "Clear", ui.kit.ButtonStyle { kind: .Ghost, size: .Sm }, kt, .ClearFilters)
                 }
-                ui.kit.button(mut v, "new", "New entry", ui.kit.ButtonStyle { kind: .Primary, size: .Sm, fill: true }, .Dark, .NewEntry)
+                ui.kit.button(mut v, "new", "New entry", ui.kit.ButtonStyle { kind: .Primary, size: .Sm, fill: true }, kt, .NewEntry)
                 v.scroll("list", ui.Box { h: .Fill, gap: 4.0 }) { mut v =>
                     let i: u64 = 0
                     while i < s.entries.len() {
                         let e = s.entries[i]
                         if matches_search(e, s.search, s.tag_filter) {
                             let on = e.id == s.selected
-                            ui.kit.switch(mut v, "sel${e.id}", e.title, on, .Select(e.id), .Dark)
+                            let row_st = if on { v.style(ui.Style { bg: .Some(t.border), radius: 8.0, pad: ui.Insets.xy(10.0, 8.0) }) } else { v.style(ui.Style { bg: .Some(t.bg), border: .Some(t.border), border_w: 1.0, radius: 8.0, pad: ui.Insets.xy(10.0, 8.0) }) }
+                            v.row("sel${e.id}", ui.Box { w: .Fill, style: row_st, align: .Center }) { mut v =>
+                                let label_st = if on { v.style(ui.Style { color: .Some(t.text), font: ui.Font.sized(13.0, ui.FACE_MEDIUM) }) } else { v.style(ui.Style { color: .Some(t.text), font: ui.Font.sized(13.0, ui.FACE_REGULAR) }) }
+                                v.button_box("pick${e.id}", e.title, .Fill, .Hug, label_st, .Select(e.id))
+                            }
                         }
                         i += 1
                     }
@@ -230,11 +295,24 @@ fn draw(s: State, mut v: ui.View<Msg>) {
             v.col("right", ui.Box { h: .Fill, gap: 10.0, style: editor_card }) { mut v =>
                 if s.show_settings {
                     v.text("stitle", "Settings", title_st)
-                    v.text("s1", "Theme: Dark (Blood pkg/ui tokens)", muted)
-                    v.text("s2", "Storage: in-memory entries for this GUI port", muted)
-                    v.text("s3", "Editor: title, body, tags, search, tag filter, save/save-as-new/duplicate/revert/delete", muted)
-                    v.text("s4", "Built with Blood pkg/ui native GUI (ui.run + WindowHost)", muted)
-                    v.text("s5", "Source: blood-journal/main.blood", muted)
+                    v.text("sappearance", "Appearance", section_st)
+                    v.text("s1", "Choose a theme for the journal.", muted)
+                    v.row("themes", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                        let warm_kind = match s.theme { .Warm => ui.kit.ButtonKind.Primary, _ => ui.kit.ButtonKind.Secondary }
+                        let dark_kind = match s.theme { .Dark => ui.kit.ButtonKind.Primary, _ => ui.kit.ButtonKind.Secondary }
+                        let slate_kind = match s.theme { .Slate => ui.kit.ButtonKind.Primary, _ => ui.kit.ButtonKind.Secondary }
+                        let forest_kind = match s.theme { .Forest => ui.kit.ButtonKind.Primary, _ => ui.kit.ButtonKind.Secondary }
+                        ui.kit.button(mut v, "theme-warm", "Warm", ui.kit.ButtonStyle { kind: warm_kind, size: .Sm }, kt, .SetTheme(.Warm))
+                        ui.kit.button(mut v, "theme-dark", "Dark", ui.kit.ButtonStyle { kind: dark_kind, size: .Sm }, kt, .SetTheme(.Dark))
+                        ui.kit.button(mut v, "theme-slate", "Slate", ui.kit.ButtonStyle { kind: slate_kind, size: .Sm }, kt, .SetTheme(.Slate))
+                        ui.kit.button(mut v, "theme-forest", "Forest", ui.kit.ButtonStyle { kind: forest_kind, size: .Sm }, kt, .SetTheme(.Forest))
+                    }
+                    v.text("s2", "Current theme: ${theme_label(s.theme)}", muted)
+                    v.text("s3", "Storage: in-memory entries for this GUI port (local session).", muted)
+                    v.text("s4", "Editor: title, body, tags, search, tag filter, save/save-as-new/duplicate/revert/delete.", muted)
+                    v.text("s5", "Built with Blood pkg/ui native GUI (ui.run + WindowHost).", muted)
+                    v.text("s6", "Toolchains referenced: rattle-mac and rattle-mpe (macOS ARM64 Rattle).", muted)
+                    v.text("s7", "Source: blood-journal/main.blood", muted)
                 } else {
                     v.row("meta", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
                         let ix = selected_index(s)
@@ -259,26 +337,26 @@ fn draw(s: State, mut v: ui.View<Msg>) {
                     v.field("tags", "life, coding", s.tags, ui.FieldSpec { w: .Fill }, |move val| .SetTags(val))
 
                     v.text("lbody", "Body", section_st)
-                    v.field("body", "Write your journal entry...", s.body, ui.FieldSpec { w: .Fill, h: .Fixed(260.0) }, |move val| .SetBody(val))
-                    v.text("bodyhint", "Edit the full entry body here. Save keeps your changes in this session.", body_hint)
+                    v.field("body", "Write your journal entry...", s.body, ui.FieldSpec { w: .Fill, h: .Fixed(34.0) }, |move val| .SetBody(val))
+                    v.text("bodyhint", "Single-line body field in this Blood GUI build (pkg/ui text field). Save keeps your changes in this session.", body_hint)
 
                     if s.confirm_delete {
                         v.col("confirm", ui.Box { gap: 8.0, style: danger_card }) { mut v =>
                             v.text("confirmtitle", "Delete this entry?", section_st)
                             v.text("confirmbody", "This removes the selected entry from the current journal session.", muted)
                             v.row("confirmactions", ui.Box { gap: 8.0 }) { mut v =>
-                                ui.kit.button(mut v, "confirmdelete", "Delete entry", ui.kit.ButtonStyle { kind: .Danger, size: .Sm }, .Dark, .ConfirmDelete)
-                                ui.kit.button(mut v, "canceldelete", "Cancel", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm }, .Dark, .CancelDelete)
+                                ui.kit.button(mut v, "confirmdelete", "Delete entry", ui.kit.ButtonStyle { kind: .Danger, size: .Sm }, kt, .ConfirmDelete)
+                                ui.kit.button(mut v, "canceldelete", "Cancel", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm }, kt, .CancelDelete)
                             }
                         }
                     }
 
                     v.row("actions", ui.Box { gap: 8.0, align: .Center }) { mut v =>
-                        ui.kit.button(mut v, "save", "Save", ui.kit.ButtonStyle { kind: .Primary, size: .Sm }, .Dark, .Save)
-                        ui.kit.button(mut v, "saveasnew", "Save as new", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm }, .Dark, .SaveAsNew)
-                        ui.kit.button(mut v, "duplicate", "Duplicate", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm }, .Dark, .Duplicate)
-                        ui.kit.button(mut v, "revert", "Revert", ui.kit.ButtonStyle { kind: .Ghost, size: .Sm }, .Dark, .Revert)
-                        ui.kit.button(mut v, "delete", "Delete", ui.kit.ButtonStyle { kind: .Danger, size: .Sm }, .Dark, .Delete)
+                        ui.kit.button(mut v, "save", "Save", ui.kit.ButtonStyle { kind: .Primary, size: .Sm }, kt, .Save)
+                        ui.kit.button(mut v, "saveasnew", "Save as new", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm }, kt, .SaveAsNew)
+                        ui.kit.button(mut v, "duplicate", "Duplicate", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm }, kt, .Duplicate)
+                        ui.kit.button(mut v, "revert", "Revert", ui.kit.ButtonStyle { kind: .Ghost, size: .Sm }, kt, .Revert)
+                        ui.kit.button(mut v, "delete", "Delete", ui.kit.ButtonStyle { kind: .Danger, size: .Sm }, kt, .Delete)
                         v.space()
                         v.text("words", "${words} words", muted)
                     }
@@ -365,6 +443,7 @@ fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
         .SetTagFilter(v) => { s.tag_filter = v; s.status = "Tag filter updated" }
         .ClearFilters => { s.search = ""; s.tag_filter = ""; s.status = "Filters cleared" }
         .ToggleSettings => { s.show_settings = !s.show_settings; s.status = if s.show_settings { "Settings" } else { "Editor" } }
+        .SetTheme(choice) => { s.status = "Theme: ${theme_label(choice.clone())}"; s.theme = choice }
         .Save => {
             let ix = selected_index(s)
             if ix >= 0 {
