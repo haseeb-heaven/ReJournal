@@ -46,6 +46,31 @@ cloud, and no background synchronization.
 
 The screenshots were captured from the running desktop application.
 
+## Rust vs Blood vs Rattle (real macOS ARM64 runs)
+
+Measured on macOS ARM64 (Apple Silicon) on 2026-12-23 using the real built binaries below. GUI idle RSS/CPU was sampled with `ps` after launch (3 samples over ~4.5s, 2.5s settle). Startup/version timing uses `/usr/bin/time -l`. Profiler samples were captured with `sample <pid> 1`.
+
+| Metric (real run) | Rust (egui, `develop`) | Blood (pkg/ui, `blood-ejournal`) | Rattle (rattle-mac + rattle-mpe, `rattle-ejournal`) |
+| --- | --- | --- | --- |
+| Binary | `e-journal` (release v0.1.0) | `blood-ejournal` (Blood 0.0.20) | `rattle-journal-gui` (Rattle native aarch64-macos) |
+| Binary size | 13M | 2.8M | 248K |
+| GUI idle RSS (ps samples) | ~104.7 MB (112,768 KB -> 104,720 KB) | ~83.1-92.9 MB (92,864 KB -> 83,120 KB) | ~119.7-124.4 MB (124,384 KB -> 119,664 KB) |
+| GUI idle CPU (ps samples) | 0.0% (settled) | ~1.0-1.8% | 0.0% (settled) |
+| Startup/version (`/usr/bin/time -l`) | `--version`: 0.05s real, 7.4M max RSS, 2.2M peak footprint, 47.9M instructions | GUI app (no --version flag); 1s run sample captured via `sample` | GUI app (no --version flag); 1s run sample captured via `sample` |
+| Profiler (`sample`, 1s, top stacks) | Main idle stacks: `__workq_kernreturn` (3746), `mach_msg2_trap` (1570) | Main idle stacks: `__workq_kernreturn` (2228), `mach_msg2_trap` (1339) | Main idle stacks: `__workq_kernreturn` (2358), `mach_msg2_trap` (1572) |
+| Storage/model | SQLite + JSON backup/import (full Rust app) | In-memory session state (Blood GUI port) | In-memory entries shown in native GUI (Rattle GUI port) |
+| Toolchain | Rust + egui/eframe | Blood 0.0.20 (`pkg/ui`) | rattle-mac + rattle-mpe (macOS ARM64) |
+
+Notes: the Rattle build uses Rattle source (`main.rt`) plus a small native Cocoa shim (`gui_shim.m`) linked via Rattle `unsafe extern "C"` because the Rattle macOS toolchain does not provide a built-in GUI package like Blood `pkg/ui`. All three screenshots below are real runs.
+
+| Rust (egui) | Blood (pkg/ui) | Rattle (rattle-mac + rattle-mpe) |
+| --- | --- | --- |
+| ![Rust e-journal warm theme](docs/screenshots/journal-warm.png) | ![Blood e-journal editor](docs/screenshots/blood-journal-editor.png) | ![Rattle e-journal GUI](docs/screenshots/rattle-journal-gui.png) |
+
+| Blood settings (theme working) |
+| --- |
+| ![Blood e-journal settings](docs/screenshots/blood-journal-settings.png) |
+
 ## Versioning and changelog
 
 E-Journal follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
