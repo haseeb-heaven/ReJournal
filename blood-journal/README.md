@@ -1,13 +1,13 @@
 # blood-journal
 
-A console journal implemented in [Blood](https://github.com/anomalyco/blood)
-(added on the `blood-ejournal` branch). It defines an `Entry` with `id`,
-`title` and `body`, a sample set of two entries, and `entry_count()`.
+A two-pane journal GUI implemented in [Blood](https://github.com/anomalyco/blood), using the
+first-party native GUI package `ui` (pkg/ui) from the Blood repo.
 
-Run the tests from this directory:
+Left pane: sample entries (Coffee with coding, Night owl, Reading). Right pane: the
+selected entry's title and body. Selecting an entry updates the right pane.
 
-    blood test
-
-Run a check:
+The package depends on `ui` and `ui.tokens`, so check it inside a Blood workspace that
+includes `pkg/ui` (e.g., the Blood repo itself, which holds the same files under
+`pkg/bj-gui`). From there:
 
     blood check
