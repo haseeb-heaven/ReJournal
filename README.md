@@ -10,9 +10,9 @@ This branch (`blood-ejournal`) ports the e-journal editor to [Blood](https://git
 
 ## Screenshots (Blood GUI, real run)
 
-| Editor | Settings (theme working) |
-| --- | --- |
-| ![Blood E-Journal editor](blood-journal/screenshots/blood-journal-editor.png) | ![Blood E-Journal settings](blood-journal/screenshots/blood-journal-settings.png) |
+| Settings (theme working) |
+| --- |
+| ![Blood E-Journal settings](blood-journal/screenshots/blood-journal-settings.png) |
 
 Captured from the real Blood GUI app running on macOS (native `pkg/ui` window).
 
