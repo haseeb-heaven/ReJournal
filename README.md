@@ -2,7 +2,7 @@
 
 **A quiet, local-first journal for the desktop — Blood GUI version.**
 
-[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](https://github.com/haseeb-heaven/ReJournal/releases)
+[![Version](https://img.shields.io/badge/version-0.2.0-blue.svg)](https://github.com/haseeb-heaven/ReJournal/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Blood](https://img.shields.io/badge/Blood-pkg%2Fui-red)
 
