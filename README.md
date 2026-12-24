@@ -63,9 +63,17 @@ Measured on macOS ARM64 (Apple Silicon) on 2026-12-24 using the real built binar
 
 Notes: the Rattle GUI is the native macOS ARM64 build (`re-journal-rattle-gui`) built from Rattle source (`main.rt`) plus a small Cocoa shim (`gui_shim.m`) linked via Rattle `unsafe extern "C"`. Screenshots below are real runs.
 
-| Rust (egui) | Blood (pkg/ui) | Rattle (rattle-mac + rattle-mpe) |
-| --- | --- | --- |
-| <img src="docs/screenshots/journal-warm.png" width="1200"> | <img src="docs/screenshots/blood-journal-settings.png" width="1200"> | <img src="docs/screenshots/rattle-journal-gui.png" width="1200"> |
+### Rust (egui)
+
+<img src="docs/screenshots/journal-warm.png" width="100%">
+
+### Blood (pkg/ui)
+
+<img src="docs/screenshots/blood-journal-settings.png" width="100%">
+
+### Rattle (rattle-mac + rattle-mpe)
+
+<img src="docs/screenshots/rattle-journal-gui.png" width="100%">
 
 ## Versioning and changelog
 
