@@ -2,7 +2,7 @@
 
 **A quiet, local-first journal for the desktop.**
 
-[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.2.0-blue.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Rust](https://img.shields.io/badge/Rust-2021-orange?logo=rust)
 ![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-blue)
@@ -49,7 +49,7 @@ The screenshots were captured from the running desktop application.
 ## Versioning and changelog
 
 E-Journal follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-The current release is **0.1.0**; the application version is shown in the
+The current release is **0.2.0**; the application version is shown in the
 window, in `--version`, and in **Settings → About**.
 
 Release history lives in [CHANGELOG.md](CHANGELOG.md).
@@ -80,7 +80,7 @@ the same `eframe`/`egui` and bundled-SQLite stack.
 
 ## Download
 
-Prebuilt **0.1.0** binaries are attached to the
+Prebuilt **0.2.0** binaries are attached to the
 [latest release](https://github.com/haseeb-heaven/ReJournal/releases/latest):
 
 | Platform | Download |
