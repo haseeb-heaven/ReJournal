@@ -22,6 +22,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `native` Cargo feature so the desktop-only dependencies (SQLite, native file
   dialogs, per-user data directories) are left out of the web build.
 
+### Fixed
+
+- Removed the incorrect Blood editor screenshot from `docs/screenshots`; the
+  Rust vs Blood vs Rattle comparison table now shows the real Blood settings
+  screenshot for the Blood column.
+
 ## [0.1.0] - 2026-11-18
 
 ### Added

@@ -65,11 +65,7 @@ Notes: the Rattle build uses Rattle source (`main.rt`) plus a small native Cocoa
 
 | Rust (egui) | Blood (pkg/ui) | Rattle (rattle-mac + rattle-mpe) |
 | --- | --- | --- |
-| ![Rust e-journal warm theme](docs/screenshots/journal-warm.png) | ![Blood e-journal editor](docs/screenshots/blood-journal-editor.png) | ![Rattle e-journal GUI](docs/screenshots/rattle-journal-gui.png) |
-
-| Blood settings (theme working) |
-| --- |
-| ![Blood e-journal settings](docs/screenshots/blood-journal-settings.png) |
+| ![Rust e-journal warm theme](docs/screenshots/journal-warm.png) | ![Blood e-journal settings](docs/screenshots/blood-journal-settings.png) | ![Rattle e-journal GUI](docs/screenshots/rattle-journal-gui.png) |
 
 ## Versioning and changelog
 
