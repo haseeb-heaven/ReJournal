@@ -4,7 +4,7 @@ All notable changes to E-Journal are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-24
 
 ### Added
 
@@ -153,5 +153,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Smoke tests create unique working directories and never delete files supplied
   by the caller.
 
-[Unreleased]: https://github.com/haseeb-heaven/ReJournal/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/haseeb-heaven/ReJournal/releases/tag/v0.1.0
+[Unreleased]: https://github.com/haseeb-heaven/ReJournal/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/haseeb-heaven/ReJournal/releases/tag/v0.2.0

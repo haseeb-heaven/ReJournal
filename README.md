@@ -2,7 +2,7 @@
 
 **A quiet, local-first journal for the desktop.**
 
-[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.2.0-blue.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Rust](https://img.shields.io/badge/Rust-2021-orange?logo=rust)
 ![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-blue)
@@ -52,7 +52,7 @@ Measured on macOS ARM64 (Apple Silicon) on 2026-12-23 using the real built binar
 
 | Metric (real run) | Rust (egui, `develop`) | Blood (pkg/ui, `blood-ejournal`) | Rattle (rattle-mac + rattle-mpe, `rattle-ejournal`) |
 | --- | --- | --- | --- |
-| Binary | `e-journal` (release v0.1.0) | `blood-ejournal` (Blood 0.0.20) | `rattle-journal-gui` (Rattle native aarch64-macos) |
+| Binary | `e-journal` (release v0.2.0) | `blood-ejournal` (Blood 0.0.20) | `rattle-journal-gui` (Rattle native aarch64-macos) |
 | Binary size | 13M | 2.8M | 248K |
 | GUI idle RSS (ps samples) | ~104.7 MB (112,768 KB -> 104,720 KB) | ~83.1-92.9 MB (92,864 KB -> 83,120 KB) | ~119.7-124.4 MB (124,384 KB -> 119,664 KB) |
 | GUI idle CPU (ps samples) | 0.0% (settled) | ~1.0-1.8% | 0.0% (settled) |
@@ -70,7 +70,7 @@ Notes: the Rattle build uses Rattle source (`main.rt`) plus a small native Cocoa
 ## Versioning and changelog
 
 E-Journal follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-The current release is **0.1.0**; the application version is shown in the
+The current release is **0.2.0**; the application version is shown in the
 window, in `--version`, and in **Settings → About**.
 
 Release history lives in [CHANGELOG.md](CHANGELOG.md).
@@ -101,7 +101,7 @@ the same `eframe`/`egui` and bundled-SQLite stack.
 
 ## Download
 
-Prebuilt **0.1.0** binaries are attached to the
+Prebuilt **0.2.0** binaries are attached to the
 [latest release](https://github.com/haseeb-heaven/ReJournal/releases/latest):
 
 | Platform | Download |
