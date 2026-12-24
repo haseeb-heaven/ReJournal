@@ -12,7 +12,7 @@ E-Journal is a private, single-user desktop journal built in Rust with
 your entries on the left, a calm writing surface on the right. No account, no
 cloud, and no background synchronization.
 
-![E-Journal in the Warm theme](docs/screenshots/journal-warm.png)
+<img src="docs/screenshots/journal-warm.png" width="800">
 
 ## Highlights
 
@@ -34,15 +34,15 @@ cloud, and no background synchronization.
 
 | Warm theme | Dark theme |
 | --- | --- |
-| ![Warm theme](docs/screenshots/journal-warm.png) | ![Dark theme](docs/screenshots/journal-dark.png) |
+| <img src="docs/screenshots/journal-warm.png" width="800"> | <img src="docs/screenshots/journal-dark.png" width="800"> |
 
 | Settings and About | Forest welcome screen |
 | --- | --- |
-| ![Settings tab](docs/screenshots/journal-settings.png) | ![Forest welcome screen](docs/screenshots/journal-welcome.png) |
+| <img src="docs/screenshots/journal-settings.png" width="800"> | <img src="docs/screenshots/journal-welcome.png" width="800"> |
 
 | New entry in the Slate theme |
 | --- |
-| ![New entry in Slate](docs/screenshots/journal-new-entry.png) |
+| <img src="docs/screenshots/journal-new-entry.png" width="800"> |
 
 The screenshots were captured from the running desktop application.
 
@@ -65,7 +65,7 @@ Notes: the Rattle build uses Rattle source (`main.rt`) plus a small native Cocoa
 
 | Rust (egui) | Blood (pkg/ui) | Rattle (rattle-mac + rattle-mpe) |
 | --- | --- | --- |
-| ![Rust e-journal warm theme](docs/screenshots/journal-warm.png) | ![Blood e-journal settings](docs/screenshots/blood-journal-settings.png) | ![Rattle e-journal GUI](docs/screenshots/rattle-journal-gui.png) |
+| <img src="docs/screenshots/journal-warm.png" width="800"> | <img src="docs/screenshots/blood-journal-settings.png" width="800"> | <img src="docs/screenshots/rattle-journal-gui.png" width="800"> |
 
 ## Versioning and changelog
 
