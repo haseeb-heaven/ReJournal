@@ -859,32 +859,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 
 [[package]]
-name = "e-journal"
-version = "0.2.0"
-dependencies = [
- "assert_cmd",
- "chrono",
- "console_error_panic_hook",
- "directories",
- "eframe",
- "egui",
- "js-sys",
- "predicates",
- "rfd",
- "rusqlite",
- "same-file",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "unicode-casefold",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
- "windows-sys 0.61.2",
-]
-
-[[package]]
 name = "ecolor"
 version = "0.37.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2881,6 +2855,32 @@ dependencies = [
  "objc2-core-foundation",
  "objc2-foundation 0.3.2",
  "objc2-quartz-core 0.3.2",
+]
+
+[[package]]
+name = "re-journal"
+version = "0.2.0"
+dependencies = [
+ "assert_cmd",
+ "chrono",
+ "console_error_panic_hook",
+ "directories",
+ "eframe",
+ "egui",
+ "js-sys",
+ "predicates",
+ "rfd",
+ "rusqlite",
+ "same-file",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "unicode-casefold",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

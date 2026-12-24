@@ -15,7 +15,7 @@ use crate::storage::Storage;
 use crate::ui::EJournalApp;
 
 /// The canvas element the runner draws into. It is declared in `index.html`.
-const CANVAS_ID: &str = "e-journal-canvas";
+const CANVAS_ID: &str = "re-journal-canvas";
 
 thread_local! {
     /// Whether the editor holds unsaved changes, read by the unload guard.
@@ -56,7 +56,7 @@ pub async fn start() -> Result<(), JsValue> {
         .ok_or_else(|| JsValue::from_str("document unavailable"))?;
     let canvas = document
         .get_element_by_id(CANVAS_ID)
-        .ok_or_else(|| JsValue::from_str("the e-journal-canvas element is missing"))?
+        .ok_or_else(|| JsValue::from_str("the re-journal-canvas element is missing"))?
         .dyn_into::<web_sys::HtmlCanvasElement>()?;
 
     let storage = Storage::open(Path::new("browser-storage"))

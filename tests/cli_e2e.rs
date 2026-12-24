@@ -1,6 +1,6 @@
 //! Process-level end-to-end tests.
 //!
-//! These tests build and run the real `e-journal` binary. The smoke-test mode
+//! These tests build and run the real `re-journal` binary. The smoke-test mode
 //! exercises startup, SQLite setup, CRUD, settings, backup export, delete,
 //! transactional import, and reopening the database without opening a window.
 
@@ -12,8 +12,8 @@ use tempfile::tempdir;
 fn smoke_test_runs_the_full_workflow() {
     let temp = tempdir().expect("a temporary smoke directory");
 
-    Command::cargo_bin("e-journal")
-        .expect("the e-journal binary")
+    Command::cargo_bin("re-journal")
+        .expect("the re-journal binary")
         .arg("--smoke-test")
         .env("E_JOURNAL_SMOKE_DIR", temp.path())
         .assert()
@@ -39,8 +39,8 @@ fn smoke_test_does_not_delete_other_files() {
     std::fs::write(&sentinel, "not smoke data").expect("a sentinel file");
 
     for _ in 0..2 {
-        Command::cargo_bin("e-journal")
-            .expect("the e-journal binary")
+        Command::cargo_bin("re-journal")
+            .expect("the re-journal binary")
             .arg("--smoke-test")
             .env("E_JOURNAL_SMOKE_DIR", temp.path())
             .assert()
@@ -62,7 +62,7 @@ fn smoke_dirs(parent: &std::path::Path) -> Vec<std::path::PathBuf> {
         .filter(|path| {
             path.file_name()
                 .and_then(|name| name.to_str())
-                .is_some_and(|name| name.starts_with("e-journal-smoke-"))
+                .is_some_and(|name| name.starts_with("re-journal-smoke-"))
         })
         .collect::<Vec<_>>();
     paths.sort();
@@ -71,8 +71,8 @@ fn smoke_dirs(parent: &std::path::Path) -> Vec<std::path::PathBuf> {
 
 #[test]
 fn version_flag_reports_the_release_version() {
-    Command::cargo_bin("e-journal")
-        .expect("the e-journal binary")
+    Command::cargo_bin("re-journal")
+        .expect("the re-journal binary")
         .arg("--version")
         .assert()
         .success()
@@ -84,8 +84,8 @@ fn version_flag_reports_the_release_version() {
 
 #[test]
 fn help_flag_lists_the_supported_modes() {
-    Command::cargo_bin("e-journal")
-        .expect("the e-journal binary")
+    Command::cargo_bin("re-journal")
+        .expect("the re-journal binary")
         .arg("--help")
         .assert()
         .success()
@@ -95,8 +95,8 @@ fn help_flag_lists_the_supported_modes() {
 
 #[test]
 fn smoke_test_requires_an_explicit_disposable_directory() {
-    Command::cargo_bin("e-journal")
-        .expect("the e-journal binary")
+    Command::cargo_bin("re-journal")
+        .expect("the re-journal binary")
         .arg("--smoke-test")
         .env_remove("E_JOURNAL_SMOKE_DIR")
         .assert()
@@ -110,8 +110,8 @@ fn non_unicode_arguments_are_rejected_without_panicking() {
     use std::ffi::OsStr;
     use std::os::unix::ffi::OsStrExt;
 
-    Command::cargo_bin("e-journal")
-        .expect("the e-journal binary")
+    Command::cargo_bin("re-journal")
+        .expect("the re-journal binary")
         .arg(OsStr::from_bytes(b"\xff"))
         .assert()
         .failure()
@@ -121,8 +121,8 @@ fn non_unicode_arguments_are_rejected_without_panicking() {
 
 #[test]
 fn unknown_options_are_rejected() {
-    Command::cargo_bin("e-journal")
-        .expect("the e-journal binary")
+    Command::cargo_bin("re-journal")
+        .expect("the re-journal binary")
         .arg("--not-a-real-option")
         .assert()
         .failure()

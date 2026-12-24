@@ -1,5 +1,5 @@
 [package]
-name = "e-journal"
+name = "re-journal"
 version = "0.2.0"
 edition = "2021"
 description = "E-Journal: a local-first, single-user desktop journal built with Rust, egui, and SQLite"
@@ -8,11 +8,11 @@ readme = "README.md"
 publish = false
 
 [lib]
-name = "e_journal"
+name = "re_journal"
 crate-type = ["cdylib", "rlib"]
 
 [[bin]]
-name = "e-journal"
+name = "re-journal"
 path = "src/main.rs"
 required-features = ["native"]
 

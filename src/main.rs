@@ -4,9 +4,9 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use directories::ProjectDirs;
-use e_journal::smoke;
-use e_journal::storage::{Storage, StorageError};
-use e_journal::ui;
+use re_journal::smoke;
+use re_journal::storage::{Storage, StorageError};
+use re_journal::ui;
 use thiserror::Error;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -160,7 +160,7 @@ fn print_usage() {
     println!(
         "E-Journal {}\n\
          A local-first desktop journal built with Rust, egui, and SQLite.\n\n\
-         Usage: e-journal [OPTIONS]\n\n\
+         Usage: re-journal [OPTIONS]\n\n\
          Options:\n\
            -h, --help        Show this help\n\
            -V, --version     Show the version\n\
@@ -210,7 +210,7 @@ enum StartupError {
 fn database_path() -> Result<PathBuf, StartupError> {
     let project_dirs = ProjectDirs::from("com", "HaseebHeaven", "E-Journal")
         .ok_or(StartupError::NoDataDirectory)?;
-    let current = project_dirs.data_dir().join("e-journal.sqlite3");
+    let current = project_dirs.data_dir().join("re-journal.sqlite3");
     Ok(preferred_database_path(current, previous_database_path()))
 }
 
@@ -254,7 +254,7 @@ mod tests {
     fn database_path_is_outside_the_project_folder() {
         let path = super::database_path().expect("a data directory should be available");
         assert!(
-            path.file_name() == Some(std::ffi::OsStr::new("e-journal.sqlite3"))
+            path.file_name() == Some(std::ffi::OsStr::new("re-journal.sqlite3"))
                 || path.file_name() == Some(std::ffi::OsStr::new("journal.sqlite3"))
         );
         assert!(!path.starts_with(env!("CARGO_MANIFEST_DIR")));
@@ -263,7 +263,7 @@ mod tests {
     #[test]
     fn a_previous_database_is_used_until_the_new_one_exists() {
         let directory = tempdir().unwrap();
-        let current = directory.path().join("e-journal.sqlite3");
+        let current = directory.path().join("re-journal.sqlite3");
         let previous = directory.path().join("journal.sqlite3");
 
         assert_eq!(
@@ -280,7 +280,7 @@ mod tests {
         std::fs::write(&current, "new journal").unwrap();
         assert_eq!(
             preferred_database_path(current, Some(previous)),
-            directory.path().join("e-journal.sqlite3")
+            directory.path().join("re-journal.sqlite3")
         );
     }
 }

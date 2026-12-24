@@ -48,20 +48,20 @@ The screenshots were captured from the running desktop application.
 
 ## Rust vs Blood vs Rattle (real macOS ARM64 runs)
 
-Measured on macOS ARM64 (Apple Silicon) on 2026-12-23 using the real built binaries below. GUI idle RSS/CPU was sampled with `ps` after launch (3 samples over ~4.5s, 2.5s settle). Startup/version timing uses `/usr/bin/time -l`. Profiler samples were captured with `sample <pid> 1`.
+Measured on macOS ARM64 (Apple Silicon) on 2026-12-24 using the real built binaries below. GUI idle RSS/CPU was sampled with `ps` after launch (5 samples over ~5s, 2.5s settle). Startup/version timing uses `/usr/bin/time -l`.
 
 | Metric (real run) | Rust (egui, `develop`) | Blood (pkg/ui, `blood-ejournal`) | Rattle (rattle-mac + rattle-mpe, `rattle-ejournal`) |
 | --- | --- | --- | --- |
-| Binary | `e-journal` (release v0.2.0) | `blood-ejournal` (Blood 0.0.20) | `rattle-journal-gui` (Rattle native aarch64-macos) |
-| Binary size | 13M | 2.8M | 248K |
-| GUI idle RSS (ps samples) | ~104.7 MB (112,768 KB -> 104,720 KB) | ~83.1-92.9 MB (92,864 KB -> 83,120 KB) | ~119.7-124.4 MB (124,384 KB -> 119,664 KB) |
-| GUI idle CPU (ps samples) | 0.0% (settled) | ~1.0-1.8% | 0.0% (settled) |
-| Startup/version (`/usr/bin/time -l`) | `--version`: 0.05s real, 7.4M max RSS, 2.2M peak footprint, 47.9M instructions | GUI app (no --version flag); 1s run sample captured via `sample` | GUI app (no --version flag); 1s run sample captured via `sample` |
-| Profiler (`sample`, 1s, top stacks) | Main idle stacks: `__workq_kernreturn` (3746), `mach_msg2_trap` (1570) | Main idle stacks: `__workq_kernreturn` (2228), `mach_msg2_trap` (1339) | Main idle stacks: `__workq_kernreturn` (2358), `mach_msg2_trap` (1572) |
+| Binary | `re-journal` (Rust/egui release build) | `re-journal-blood` (Blood 0.0.20) | `re-journal-rattle-gui` (Rattle native aarch64-macos GUI) |
+| Binary size | 13M (14,150,864 bytes) | 2.8M (2,975,275 bytes) | 246K (251,824 bytes) |
+| GUI idle RSS (`ps`, 5 samples) | 97.1 MB avg (98,976-99,664 KB) | 81.3 MB avg (82,752-84,096 KB) | 106.4 MB avg (107,840-109,344 KB) |
+| GUI idle CPU (`ps`, 5 samples) | 0.0-14.2% (observed during sampling window) | 1.2-1.3% | 2.5-4.3% |
+| Startup/version (`/usr/bin/time -l`) | `--version`: 0.01s real, 7.3M max RSS, 2.2M peak footprint, 49.2M instructions, 20.5M cycles | GUI app (no `--version` flag) | GUI app (no `--version` flag) |
+| Smoke test (`--smoke-test`, Rust) | `SMOKE_OK entries=1` (0.04s real, 3.0M peak footprint, 106.9M instructions) | n/a (in-memory GUI port) | n/a (in-memory GUI port) |
 | Storage/model | SQLite + JSON backup/import (full Rust app) | In-memory session state (Blood GUI port) | In-memory entries shown in native GUI (Rattle GUI port) |
 | Toolchain | Rust + egui/eframe | Blood 0.0.20 (`pkg/ui`) | rattle-mac + rattle-mpe (macOS ARM64) |
 
-Notes: the Rattle build uses Rattle source (`main.rt`) plus a small native Cocoa shim (`gui_shim.m`) linked via Rattle `unsafe extern "C"` because the Rattle macOS toolchain does not provide a built-in GUI package like Blood `pkg/ui`. All three screenshots below are real runs.
+Notes: the Rattle GUI is the native macOS ARM64 build (`re-journal-rattle-gui`) built from Rattle source (`main.rt`) plus a small Cocoa shim (`gui_shim.m`) linked via Rattle `unsafe extern "C"`. Screenshots below are real runs.
 
 | Rust (egui) | Blood (pkg/ui) | Rattle (rattle-mac + rattle-mpe) |
 | --- | --- | --- |
@@ -106,10 +106,10 @@ Prebuilt **0.2.0** binaries are attached to the
 
 | Platform | Download |
 | --- | --- |
-| macOS (Apple Silicon) | `e-journal-macos-arm64.zip` |
-| macOS (Intel) | `e-journal-macos-x86_64.zip` |
-| Windows x86_64 | `e-journal-windows-x86_64.zip` |
-| Linux x86_64 | `e-journal-linux-x86_64.zip` |
+| macOS (Apple Silicon) | `re-journal-macos-arm64.zip` |
+| macOS (Intel) | `re-journal-macos-x86_64.zip` |
+| Windows x86_64 | `re-journal-windows-x86_64.zip` |
+| Linux x86_64 | `re-journal-linux-x86_64.zip` |
 
 Each archive includes the application, README, and MIT license. Release
 checksums are published as `SHA256SUMS.txt`. The macOS builds are not
@@ -127,7 +127,7 @@ For a debug build:
 
 ```sh
 cargo build
-./target/debug/e-journal
+./target/debug/re-journal
 ```
 
 The application creates its database automatically on first launch.
