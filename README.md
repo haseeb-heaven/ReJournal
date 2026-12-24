@@ -48,20 +48,20 @@ The screenshots were captured from the running desktop application.
 
 ## Rust vs Blood vs Rattle (real macOS ARM64 runs)
 
-Measured on macOS ARM64 (Apple Silicon) on 2026-12-24 using the real built binaries below. GUI idle RSS/CPU was sampled with `ps` after launch (5 samples over ~5s, 2.5s settle). Startup/version timing uses `/usr/bin/time -l`.
+Measured on macOS ARM64 (Apple Silicon) on 2026-12-24 using the real built binaries below. All three are release builds (`cargo build --release`; Blood `blood build --release`). GUI idle RSS/CPU was sampled with `ps` after launch (5 samples over ~5s, 2.5s settle, fresh per-app HOME). Startup/version and smoke timing use `/usr/bin/time -l` (median of 5 runs).
 
-| Metric (real run) | Rust (egui, `develop`) | Blood (pkg/ui, `blood-ejournal`) | Rattle (rattle-mac + rattle-mpe, `rattle-ejournal`) |
+| Metric (real run) | Rust (egui, `develop`) | Blood (pkg/ui, `blood-ejournal`) | Rattle (Rust/egui + RattleCraft, `rattle-ejournal`) |
 | --- | --- | --- | --- |
-| Binary | `re-journal` (Rust/egui release build) | `re-journal-blood` (Blood 0.0.20) | `re-journal-rattle-gui` (Rattle native aarch64-macos GUI) |
-| Binary size | 13M (14,150,864 bytes) | 2.8M (2,975,275 bytes) | 246K (251,824 bytes) |
-| GUI idle RSS (`ps`, 5 samples) | 97.1 MB avg (98,976-99,664 KB) | 81.3 MB avg (82,752-84,096 KB) | 106.4 MB avg (107,840-109,344 KB) |
-| GUI idle CPU (`ps`, 5 samples) | 0.0-14.2% (observed during sampling window) | 1.2-1.3% | 2.5-4.3% |
-| Startup/version (`/usr/bin/time -l`) | `--version`: 0.01s real, 7.3M max RSS, 2.2M peak footprint, 49.2M instructions, 20.5M cycles | GUI app (no `--version` flag) | GUI app (no `--version` flag) |
-| Smoke test (`--smoke-test`, Rust) | `SMOKE_OK entries=1` (0.04s real, 3.0M peak footprint, 106.9M instructions) | n/a (in-memory GUI port) | n/a (in-memory GUI port) |
-| Storage/model | SQLite + JSON backup/import (full Rust app) | In-memory session state (Blood GUI port) | In-memory entries shown in native GUI (Rattle GUI port) |
-| Toolchain | Rust + egui/eframe | Blood 0.0.20 (`pkg/ui`) | rattle-mac + rattle-mpe (macOS ARM64) |
+| Binary | `re-journal` (Rust/egui release build) | `re-journal-blood` (Blood 0.0.20 release build) | `re-journal` (`ReJournal 0.2.0`, Rust/egui + RattleCraft release build) |
+| Binary size | 13.9M (14,539,344 bytes) | 1.3M (1,337,605 bytes) | 15.3M (16,091,648 bytes) |
+| GUI idle RSS (`ps`, 5 samples) | 101.1 MB avg (102,960-104,752 KB) | 82.6 MB avg (84,240-85,296 KB) | 101.8 MB avg (104,160-104,336 KB) |
+| GUI idle CPU (`ps`, 5 samples) | 0.0-0.1% (avg 0.02%) | 0.8-0.9% (avg 0.88%) | 0.0% (all 5 samples) |
+| Startup/version (`/usr/bin/time -l`) | `--version`: ~0.01s real, 7.4M max RSS, 2.2M peak footprint, 44.6M instructions, 20.3M cycles | GUI app (no `--version` flag) | `--version`: ~0.01s real, 7.4M max RSS, 2.2M peak footprint, 45.2M instructions, 17.7M cycles |
+| Smoke test (`--smoke-test`) | `SMOKE_OK entries=1 version=0.2.0` (0.01s real, 3.2M peak footprint, 86.4M instructions) | n/a (in-memory GUI port) | `SMOKE_OK entries=1 version=0.2.0` (0.02s real, 3.2M peak footprint, 86.1M instructions) |
+| Storage/model | SQLite + JSON backup/import (full Rust app) | In-memory session state (Blood GUI port) | SQLite + JSON backup/import (full Rust app) |
+| Toolchain | Rust + egui/eframe | Blood 0.0.20 (`pkg/ui`) | Rust + egui/eframe + RattleCraft tokens and bundled Inter/JetBrains Mono fonts |
 
-Notes: the Rattle GUI is the native macOS ARM64 build (`re-journal-rattle-gui`) built from Rattle source (`main.rt`) plus a small Cocoa shim (`gui_shim.m`) linked via Rattle `unsafe extern "C"`. Screenshots below are real runs.
+Notes: the Rattle branch is the full Rust/egui app restyled with the RattleCraft neutral-gray design system (Dark/Medium/Gray/Light palettes, single accent, light-on-dark primary buttons) and bundled fonts; it has full parity with `develop`. Blood remains an in-memory GUI port. Screenshots below are real runs.
 
 ### Rust (egui)
 
@@ -71,7 +71,7 @@ Notes: the Rattle GUI is the native macOS ARM64 build (`re-journal-rattle-gui`) 
 
 <img src="docs/screenshots/blood-journal-settings.png" width="100%">
 
-### Rattle (rattle-mac + rattle-mpe)
+### Rattle (Rust/egui + RattleCraft)
 
 <img src="docs/screenshots/rattle-journal-gui.png" width="100%">
 
