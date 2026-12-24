@@ -2,11 +2,11 @@
 
 **A quiet, local-first journal for the desktop — Blood GUI version.**
 
-[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](https://github.com/haseeb-heaven/e-journal/releases)
+[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](https://github.com/haseeb-heaven/ReJournal/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Blood](https://img.shields.io/badge/Blood-pkg%2Fui-red)
 
-This branch (`blood-ejournal`) ports the e-journal editor to [Blood](https://github.com/anomalyco/blood) using Blood's first-party native GUI package (`pkg/ui`, `ui.run` + `WindowHost`). The Rust/egui + SQLite reference app remains on the [`develop`](https://github.com/haseeb-heaven/e-journal/tree/develop) branch.
+This branch (`blood-ejournal`) ports the e-journal editor to [Blood](https://github.com/anomalyco/blood) using Blood's first-party native GUI package (`pkg/ui`, `ui.run` + `WindowHost`). The Rust/egui + SQLite reference app remains on the [`develop`](https://github.com/haseeb-heaven/ReJournal/tree/develop) branch.
 
 ## Screenshots (Blood GUI, real run)
 
@@ -55,7 +55,7 @@ blood build --dev bj.main -o /tmp/blood-ejournal
 
 ## Rust reference
 
-The original cross-platform Rust/egui + SQLite implementation, tests, and release workflow are on the [`develop`](https://github.com/haseeb-heaven/e-journal/tree/develop) branch.
+The original cross-platform Rust/egui + SQLite implementation, tests, and release workflow are on the [`develop`](https://github.com/haseeb-heaven/ReJournal/tree/develop) branch.
 
 ## License
 
