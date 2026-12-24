@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Builds the Rattle E-Journal GUI on macOS Apple Silicon using rattle-mac + rattle-mpe.
+# Builds the Rattle ReJournal GUI on macOS Apple Silicon using rattle-mac + rattle-mpe.
 # Requires: rattle-mac installed (~/.rattle-mac) and Xcode Command Line Tools.
 
 RATTLE_MAC_HOME="${RATTLE_MAC_HOME:-$HOME/.rattle-mac}"
 RATTLE_BIN="${RATTLE_BIN:-$RATTLE_MAC_HOME/bin/rattle}"
 TOOLCHAIN="${RATTLE_MAC_HOME}/toolchain"
 SHIM_DIR="${RATTLE_MAC_HOME}/shim"
-OUT="${1:-/tmp/rattle-journal-gui}"
+OUT="${1:-/tmp/re-journal-rattle-gui}"
 WORK="${OUT}.build"
 SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
 NAME="ejournal_rattle_gui"
