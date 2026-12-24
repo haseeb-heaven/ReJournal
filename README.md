@@ -49,8 +49,8 @@ This Blood GUI port keeps entries in memory for the running session (session-loc
 ```sh
 # from a Blood workspace containing this package
 blood check pkg/bj-gui
-blood build --dev bj.main -o /tmp/blood-ejournal
-/tmp/blood-ejournal
+blood build --dev bj.main -o /tmp/re-journal-blood
+/tmp/re-journal-blood
 ```
 
 ## Rust reference
