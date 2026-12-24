@@ -102,7 +102,7 @@ the same `eframe`/`egui` and bundled-SQLite stack.
 ## Download
 
 Prebuilt **0.1.0** binaries are attached to the
-[latest release](https://github.com/haseeb-heaven/e-journal/releases/latest):
+[latest release](https://github.com/haseeb-heaven/ReJournal/releases/latest):
 
 | Platform | Download |
 | --- | --- |
