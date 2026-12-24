@@ -10,9 +10,13 @@ This branch (`rattle-ejournal`) ports the ReJournal to Rattle on macOS ARM64 (Ap
 
 ## Screenshots (real Rattle GUI run)
 
-| Rattle GUI | Rattle run |
-| --- | --- |
-| <img src="re-journal-rattle/screenshots/re-journal-rattle-gui.png" width="1200"> | <img src="re-journal-rattle/screenshots/re-journal-rattle-run.png" width="1200"> |
+### Rattle GUI
+
+<img src="re-journal-rattle/screenshots/re-journal-rattle-gui.png" width="100%">
+
+### Rattle run
+
+<img src="re-journal-rattle/screenshots/re-journal-rattle-run.png" width="100%">
 
 ## Ported editor features
 
