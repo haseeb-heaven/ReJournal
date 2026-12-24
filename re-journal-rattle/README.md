@@ -1,45 +1,48 @@
 # re-journal-rattle
 
-Rattle GUI port for ReJournal on the `rattle-ejournal` branch.
+ReJournal desktop app for the `rattle-ejournal` branch.
 
-This uses the macOS ARM64 Rattle toolchains:
+The interface is built with the real Rust **egui/eframe** UI library (no
+hand-written Cocoa shim), styled with the neutral-gray design system and
+tokens from [RattleCraft](https://github.com/codejunkie99/rattlecraft):
 
-- **rattle-mac** (https://github.com/saadfikri/rattle-mac) — macOS Apple Silicon wrapper/install flow and precompiled stdlib/toolchain layout.
-- **rattle-mpe** (https://github.com/punnerud/rattle-mpe) — native Rattle compiler release used for Apple Silicon (`rattle-native-aarch64-macos-2026-12-19` / MPE releases).
+- Palettes: Dark, Medium, Gray, Light
+- Surfaces: stage, chrome, panel, raised, control
+- One accent for selection, focus, and switches; the main button is
+  light-on-dark (or dark-on-light), never the accent
+- Inter typography at 12/11/13/15 px, 24 px fields, 28 px buttons, 32 px tabs,
+  288 px dock, 5/6/9/12 px corner radii
 
-The app is written in Rattle (`main.rt`) and built as a native macOS ARM64 GUI binary. The Rattle code calls a small native Cocoa shim (`gui_shim.m`) through `unsafe extern "C"` for the macOS window/widgets (Rattle currently has no built-in GUI package like Blood's `pkg/ui`).
+It has full parity with the Rust app: SQLite schema v3 storage, settings,
+revision conflict handling, search/filter/tags, welcome screen, Entry/Settings
+tabs, notices, modals, context menu, keyboard shortcuts (⌘N, ⌘S, ⌘F), and
+strict JSON backup export/import.
 
-## Screenshot (real Rattle GUI run)
+## Screenshot
 
-![Rattle ReJournal GUI](screenshots/re-journal-rattle-gui.png)
+![ReJournal Rattle desktop app](screenshots/re-journal-rattle-gui.png)
 
 ## Source
 
-- `main.rt` — Rattle app source (entry data + GUI launch via extern C).
-- `gui_shim.m` — native macOS Cocoa shim used by the Rattle app (window/list/editor fields).
-- `build-macos.sh` — build helper.
+- [`src/main.rs`](../src/main.rs) — app startup, CLI modes, database path.
+- [`src/ui.rs`](../src/ui.rs) — egui interface and parity behavior.
+- [`src/design.rs`](../src/design.rs) — RattleCraft tokens and palettes.
+- [`assets/fonts/`](../assets/fonts/) — bundled Inter and JetBrains Mono fonts.
+- `build-macos.sh` — macOS ARM64 release build helper.
 
 ## Build & run (macOS ARM64)
 
-```sh
-# Install rattle-mac (compiler + precompiled stdlib + shim)
-curl -fsSL https://raw.githubusercontent.com/saadfikri/rattle-mac/main/install.sh | bash
+Requires Rust (1.99.1 recommended) and Xcode Command Line Tools.
 
-# Build (manual link shown for GUI shim)
-R=/Users/you/.rattle-mac/bin/rattle
-T=/Users/you/.rattle-mac/toolchain
-WORK=/tmp/rattle-gui.build
-mkdir -p "$WORK"
-$R interface --library-crates core,os,access,heap,global,alloc,std --crate-name ejournal_rattle_gui --target aarch64-macos --output $WORK/app.rti --codegen-output $WORK/app.rtc \
-  --interface $T/core/core.interface --interface $T/os/os.interface --interface $T/access/access.interface --interface $T/heap/heap.interface --interface $T/global/global.interface --interface $T/alloc/alloc.interface --interface $T/std/std.interface \
-  --codegen-interface $T/core/core.codegen-interface --codegen-interface $T/os/os.codegen-interface --codegen-interface $T/access/access.codegen-interface --codegen-interface $T/heap/heap.codegen-interface --codegen-interface $T/global/global.codegen-interface --codegen-interface $T/alloc/alloc.codegen-interface --codegen-interface $T/std/std.codegen-interface \
-  re-journal-rattle/main.rt
-$R object --library-crates core,os,access,heap,global,alloc,std --crate-name ejournal_rattle_gui --target aarch64-macos --baseline --output $WORK/app.object \
-  --interface $T/core/core.interface --interface $T/os/os.interface --interface $T/access/access.interface --interface $T/heap/heap.interface --interface $T/global/global.interface --interface $T/alloc/alloc.interface --interface $T/std/std.interface \
-  --codegen-interface $T/core/core.codegen-interface --codegen-interface $T/os/os.codegen-interface --codegen-interface $T/access/access.codegen-interface --codegen-interface $T/heap/heap.codegen-interface --codegen-interface $T/global/global.codegen-interface --codegen-interface $T/alloc/alloc.codegen-interface --codegen-interface $T/std/std.codegen-interface \
-  re-journal-rattle/main.rt
-$R link --library-crates core,os,access,heap,global,alloc,std --crate-name ejournal_rattle_gui --target aarch64-macos --unproved --output $WORK/app.linked.o \
-  $T/core/core.object $T/os/os.object $T/access/access.object $T/heap/heap.object $T/global/global.object $T/alloc/alloc.object $T/std/std.object $WORK/app.object
-clang -arch arm64 $WORK/app.linked.o ~/.rattle-mac/shim/shim.o ~/.rattle-mac/shim/threads.o re-journal-rattle/gui_shim.m -framework Cocoa -o /tmp/re-journal-rattle-gui
+```sh
+bash re-journal-rattle/build-macos.sh /tmp/re-journal-rattle-gui
 /tmp/re-journal-rattle-gui
+```
+
+Or run directly from the repository root:
+
+```sh
+cargo test --locked
+cargo build --release --locked
+./target/release/re-journal
 ```

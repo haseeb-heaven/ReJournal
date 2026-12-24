@@ -1,12 +1,18 @@
 # Changelog
 
-All notable changes to E-Journal are documented here. The format follows
+All notable changes to ReJournal are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.2.0] - 2026-12-24
 
 ### Added
+
+- Rattle desktop branch rebuilt as a real Rust egui/eframe app with the
+  RattleCraft neutral-gray design system: Dark, Medium, Gray, and Light
+  palettes, stage/chrome/panel/raised/control surfaces, one accent for
+  selection and focus, light-on-dark primary buttons, bundled Inter and
+  JetBrains Mono fonts, and the full SQLite/backup/settings parity set.
 
 - Right-click context menu on every entry in the list with open, new entry,
   duplicate, copy text, and delete actions.
