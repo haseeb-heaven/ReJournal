@@ -12,7 +12,7 @@ E-Journal is a private, single-user desktop journal built in Rust with
 your entries on the left, a calm writing surface on the right. No account, no
 cloud, and no background synchronization.
 
-<img src="docs/screenshots/journal-warm.png" width="800">
+<img src="docs/screenshots/journal-warm.png" width="1200">
 
 ## Highlights
 
@@ -34,15 +34,15 @@ cloud, and no background synchronization.
 
 | Warm theme | Dark theme |
 | --- | --- |
-| <img src="docs/screenshots/journal-warm.png" width="800"> | <img src="docs/screenshots/journal-dark.png" width="800"> |
+| <img src="docs/screenshots/journal-warm.png" width="1200"> | <img src="docs/screenshots/journal-dark.png" width="1200"> |
 
 | Settings and About | Forest welcome screen |
 | --- | --- |
-| <img src="docs/screenshots/journal-settings.png" width="800"> | <img src="docs/screenshots/journal-welcome.png" width="800"> |
+| <img src="docs/screenshots/journal-settings.png" width="1200"> | <img src="docs/screenshots/journal-welcome.png" width="1200"> |
 
 | New entry in the Slate theme |
 | --- |
-| <img src="docs/screenshots/journal-new-entry.png" width="800"> |
+| <img src="docs/screenshots/journal-new-entry.png" width="1200"> |
 
 The screenshots were captured from the running desktop application.
 
@@ -65,7 +65,7 @@ Notes: the Rattle GUI is the native macOS ARM64 build (`re-journal-rattle-gui`) 
 
 | Rust (egui) | Blood (pkg/ui) | Rattle (rattle-mac + rattle-mpe) |
 | --- | --- | --- |
-| <img src="docs/screenshots/journal-warm.png" width="800"> | <img src="docs/screenshots/blood-journal-settings.png" width="800"> | <img src="docs/screenshots/rattle-journal-gui.png" width="800"> |
+| <img src="docs/screenshots/journal-warm.png" width="1200"> | <img src="docs/screenshots/blood-journal-settings.png" width="1200"> | <img src="docs/screenshots/rattle-journal-gui.png" width="1200"> |
 
 ## Versioning and changelog
 
